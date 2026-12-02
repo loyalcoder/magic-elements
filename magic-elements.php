@@ -4,7 +4,7 @@
  * Plugin Name:       Magic Elements
  * Plugin URI:        https://magic-elements.loyalcoders.com
  * Description:       Magic Elements is a comprehensive extension for Elementor, providing advanced features, custom widgets, and templates to enhance your page-building experience. Perfect for users seeking seamless design customization with ease.
- * Version:           1.0.7
+ * Version:           1.0.8
  * Author:            loyalcoders
  * Author URI:        https://loyalcoders.com
  * Requires at least: 5.0
@@ -36,7 +36,7 @@ final class Magic_Elements
      * 
      * @var string
      */
-    const version = '1.0.7';
+    const version = '1.0.8';
 
     /**
      * contractor
@@ -123,16 +123,32 @@ final class Magic_Elements
      */
     private function ensure_nav_menu_v2_enabled()
     {
-        $enabled_widgets = get_option('magic_elements_enabled_widgets', []);
+        $enabled_widgets = get_option('magic_elements_enabled_widgets', false);
 
-        if (!is_array($enabled_widgets)) {
+        $legacy_seed_widgets = ['magicnav', 'navmenuv2', 'youtubefeed'];
+        $saved_widget_keys   = is_array($enabled_widgets) ? array_values(array_unique($enabled_widgets)) : [];
+        $sorted_legacy_seed  = $legacy_seed_widgets;
+        sort($saved_widget_keys);
+        sort($sorted_legacy_seed);
+
+        // Older releases created this option with only Nav Menu V2 enabled on
+        // fresh installs. Later migrations added YouTube Feed and Magic Nav to
+        // that seed. Expand those known generated defaults so imported Elementor
+        // templates do not lose their widgets; preserve deliberate selections.
+        if (
+            false === $enabled_widgets
+            || !is_array($enabled_widgets)
+            || ['navmenuv2'] === array_values($enabled_widgets)
+            || $saved_widget_keys === $sorted_legacy_seed
+        ) {
             $enabled_widgets = MagicElements\Load_Elementor::defaultWidgets();
         }
 
         if (!in_array('navmenuv2', $enabled_widgets, true)) {
             $enabled_widgets[] = 'navmenuv2';
-            update_option('magic_elements_enabled_widgets', $enabled_widgets);
         }
+
+        update_option('magic_elements_enabled_widgets', array_values(array_unique($enabled_widgets)));
     }
 
     /**
@@ -155,9 +171,9 @@ final class Magic_Elements
             update_option(MagicElements\YouTube\Settings::OPTION_NAME, $legacy_settings);
         }
 
-        $enabled_widgets = get_option('magic_elements_enabled_widgets', []);
+        $enabled_widgets = get_option('magic_elements_enabled_widgets', false);
 
-        if (!is_array($enabled_widgets)) {
+        if (false === $enabled_widgets || !is_array($enabled_widgets)) {
             $enabled_widgets = MagicElements\Load_Elementor::defaultWidgets();
         }
 

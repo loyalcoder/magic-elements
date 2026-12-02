@@ -472,6 +472,7 @@ class Load_Elementor
             'timeline',
             'progressbar',
             'multistep',
+            'newsticker',
             'navmenu',
             'navmenuv2',
             'magicnav',
