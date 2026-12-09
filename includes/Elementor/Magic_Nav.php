@@ -11,6 +11,7 @@ use Elementor\Controls_Manager;
 use Elementor\Group_Control_Background;
 use Elementor\Group_Control_Border;
 use Elementor\Group_Control_Box_Shadow;
+use Elementor\Group_Control_Text_Shadow;
 use Elementor\Group_Control_Typography;
 use Elementor\Widget_Base;
 
@@ -187,6 +188,78 @@ class Magic_Nav extends Widget_Base {
 				'recommended' => [
 					'fa-solid' => [ 'chevron-right', 'angle-right', 'caret-right', 'arrow-right' ],
 				],
+			]
+		);
+
+		$this->end_controls_section();
+
+		// CTA button.
+		$this->start_controls_section(
+			'mn_cta_content',
+			[
+				'label' => esc_html__( 'CTA Button', 'magic-elements' ),
+				'tab'   => Controls_Manager::TAB_CONTENT,
+			]
+		);
+
+		$this->add_control(
+			'show_cta_button',
+			[
+				'label'        => esc_html__( 'Show Button', 'magic-elements' ),
+				'type'         => Controls_Manager::SWITCHER,
+				'label_on'     => esc_html__( 'Show', 'magic-elements' ),
+				'label_off'    => esc_html__( 'Hide', 'magic-elements' ),
+				'return_value' => 'yes',
+				'default'      => '',
+			]
+		);
+
+		$this->add_control(
+			'cta_button_text',
+			[
+				'label'     => esc_html__( 'Text', 'magic-elements' ),
+				'type'      => Controls_Manager::TEXT,
+				'default'   => esc_html__( 'Get Started', 'magic-elements' ),
+				'dynamic'   => [ 'active' => true ],
+				'condition' => [ 'show_cta_button' => 'yes' ],
+			]
+		);
+
+		$this->add_control(
+			'cta_button_link',
+			[
+				'label'       => esc_html__( 'Link', 'magic-elements' ),
+				'type'        => Controls_Manager::URL,
+				'placeholder' => esc_html__( 'https://your-link.com', 'magic-elements' ),
+				'options'     => [ 'url', 'is_external', 'nofollow' ],
+				'dynamic'     => [ 'active' => true ],
+				'condition'   => [ 'show_cta_button' => 'yes' ],
+			]
+		);
+
+		$this->add_control(
+			'cta_button_icon',
+			[
+				'label'       => esc_html__( 'Icon', 'magic-elements' ),
+				'type'        => Controls_Manager::ICONS,
+				'recommended' => [
+					'fa-solid' => [ 'arrow-right', 'arrow-up-right-from-square', 'chevron-right' ],
+				],
+				'condition'   => [ 'show_cta_button' => 'yes' ],
+			]
+		);
+
+		$this->add_control(
+			'cta_button_icon_position',
+			[
+				'label'     => esc_html__( 'Icon Position', 'magic-elements' ),
+				'type'      => Controls_Manager::SELECT,
+				'default'   => 'after',
+				'options'   => [
+					'before' => esc_html__( 'Before', 'magic-elements' ),
+					'after'  => esc_html__( 'After', 'magic-elements' ),
+				],
+				'condition' => [ 'show_cta_button' => 'yes' ],
 			]
 		);
 
@@ -617,6 +690,202 @@ class Magic_Nav extends Widget_Base {
 				],
 				'condition'  => [
 					'hover_effect' => [ 'underline', 'overline', 'double-line' ],
+				],
+			]
+		);
+
+		$this->end_controls_section();
+
+		// CTA button styles.
+		$this->start_controls_section(
+			'mn_cta_button_style',
+			[
+				'label'     => esc_html__( 'CTA Button', 'magic-elements' ),
+				'tab'       => Controls_Manager::TAB_STYLE,
+				'condition' => [ 'show_cta_button' => 'yes' ],
+			]
+		);
+
+		$this->add_responsive_control(
+			'cta_menu_button_gap',
+			[
+				'label'      => esc_html__( 'Menu to Button Gap', 'magic-elements' ),
+				'type'       => Controls_Manager::SLIDER,
+				'size_units' => [ 'px', 'em', 'rem' ],
+				'range'      => [ 'px' => [ 'min' => 0, 'max' => 120 ] ],
+				'default'    => [ 'unit' => 'px', 'size' => 24 ],
+				'selectors'  => [
+					'{{WRAPPER}} .magic-nav__desktop' => 'column-gap: {{SIZE}}{{UNIT}};',
+				],
+				'condition'  => [ 'show_cta_button' => 'yes' ],
+			]
+		);
+
+		$this->add_group_control(
+			Group_Control_Typography::get_type(),
+			[
+				'name'     => 'cta_button_typography',
+				'selector' => '{{WRAPPER}} .magic-nav__button',
+			]
+		);
+
+		$this->add_group_control(
+			Group_Control_Text_Shadow::get_type(),
+			[
+				'name'     => 'cta_button_text_shadow',
+				'selector' => '{{WRAPPER}} .magic-nav__button',
+			]
+		);
+
+		$this->add_responsive_control(
+			'cta_button_icon_gap',
+			[
+				'label'      => esc_html__( 'Icon Gap', 'magic-elements' ),
+				'type'       => Controls_Manager::SLIDER,
+				'size_units' => [ 'px', 'em', 'rem' ],
+				'range'      => [ 'px' => [ 'min' => 0, 'max' => 40 ] ],
+				'default'    => [ 'unit' => 'px', 'size' => 8 ],
+				'selectors'  => [
+					'{{WRAPPER}} .magic-nav__button' => 'gap: {{SIZE}}{{UNIT}};',
+				],
+				'condition'  => [ 'cta_button_icon[value]!' => '' ],
+			]
+		);
+
+		$this->add_responsive_control(
+			'cta_button_icon_size',
+			[
+				'label'      => esc_html__( 'Icon Size', 'magic-elements' ),
+				'type'       => Controls_Manager::SLIDER,
+				'size_units' => [ 'px', 'em', 'rem' ],
+				'range'      => [ 'px' => [ 'min' => 8, 'max' => 48 ] ],
+				'selectors'  => [
+					'{{WRAPPER}} .magic-nav__button-icon' => 'font-size: {{SIZE}}{{UNIT}};',
+					'{{WRAPPER}} .magic-nav__button-icon svg' => 'width: {{SIZE}}{{UNIT}}; height: {{SIZE}}{{UNIT}};',
+				],
+				'condition'  => [ 'cta_button_icon[value]!' => '' ],
+			]
+		);
+
+		$this->start_controls_tabs( 'mn_cta_button_tabs' );
+
+		$this->start_controls_tab(
+			'mn_cta_button_normal',
+			[ 'label' => esc_html__( 'Normal', 'magic-elements' ) ]
+		);
+
+		$this->add_control(
+			'cta_button_text_color',
+			[
+				'label'     => esc_html__( 'Text Color', 'magic-elements' ),
+				'type'      => Controls_Manager::COLOR,
+				'selectors' => [ '{{WRAPPER}} .magic-nav__button' => 'color: {{VALUE}};' ],
+			]
+		);
+
+		$this->add_group_control(
+			Group_Control_Background::get_type(),
+			[
+				'name'     => 'cta_button_background',
+				'types'    => [ 'classic', 'gradient' ],
+				'selector' => '{{WRAPPER}} .magic-nav__button',
+			]
+		);
+
+		$this->add_group_control(
+			Group_Control_Box_Shadow::get_type(),
+			[
+				'name'     => 'cta_button_box_shadow',
+				'selector' => '{{WRAPPER}} .magic-nav__button',
+			]
+		);
+
+		$this->end_controls_tab();
+
+		$this->start_controls_tab(
+			'mn_cta_button_hover',
+			[ 'label' => esc_html__( 'Hover', 'magic-elements' ) ]
+		);
+
+		$this->add_control(
+			'cta_button_hover_text_color',
+			[
+				'label'     => esc_html__( 'Text Color', 'magic-elements' ),
+				'type'      => Controls_Manager::COLOR,
+				'selectors' => [ '{{WRAPPER}} .magic-nav__button:hover' => 'color: {{VALUE}};' ],
+			]
+		);
+
+		$this->add_group_control(
+			Group_Control_Background::get_type(),
+			[
+				'name'     => 'cta_button_hover_background',
+				'types'    => [ 'classic', 'gradient' ],
+				'selector' => '{{WRAPPER}} .magic-nav__button:hover',
+			]
+		);
+
+		$this->add_group_control(
+			Group_Control_Border::get_type(),
+			[
+				'name'     => 'cta_button_hover_border',
+				'selector' => '{{WRAPPER}} .magic-nav__button:hover',
+			]
+		);
+
+		$this->add_group_control(
+			Group_Control_Box_Shadow::get_type(),
+			[
+				'name'     => 'cta_button_hover_box_shadow',
+				'selector' => '{{WRAPPER}} .magic-nav__button:hover',
+			]
+		);
+
+		$this->end_controls_tab();
+		$this->end_controls_tabs();
+
+		$this->add_group_control(
+			Group_Control_Border::get_type(),
+			[
+				'name'     => 'cta_button_border',
+				'selector' => '{{WRAPPER}} .magic-nav__button',
+			]
+		);
+
+		$this->add_responsive_control(
+			'cta_button_border_radius',
+			[
+				'label'      => esc_html__( 'Border Radius', 'magic-elements' ),
+				'type'       => Controls_Manager::DIMENSIONS,
+				'size_units' => [ 'px', '%', 'em', 'rem' ],
+				'selectors'  => [
+					'{{WRAPPER}} .magic-nav__button' => 'border-radius: {{TOP}}{{UNIT}} {{RIGHT}}{{UNIT}} {{BOTTOM}}{{UNIT}} {{LEFT}}{{UNIT}};',
+				],
+			]
+		);
+
+		$this->add_responsive_control(
+			'cta_button_padding',
+			[
+				'label'      => esc_html__( 'Padding', 'magic-elements' ),
+				'type'       => Controls_Manager::DIMENSIONS,
+				'size_units' => [ 'px', '%', 'em', 'rem' ],
+				'selectors'  => [
+					'{{WRAPPER}} .magic-nav__button' => 'padding: {{TOP}}{{UNIT}} {{RIGHT}}{{UNIT}} {{BOTTOM}}{{UNIT}} {{LEFT}}{{UNIT}};',
+				],
+			]
+		);
+
+		$this->add_control(
+			'cta_button_transition_duration',
+			[
+				'label'      => esc_html__( 'Hover Transition (ms)', 'magic-elements' ),
+				'type'       => Controls_Manager::SLIDER,
+				'size_units' => [ 'px' ],
+				'range'      => [ 'px' => [ 'min' => 0, 'max' => 1000 ] ],
+				'default'    => [ 'unit' => 'px', 'size' => 200 ],
+				'selectors'  => [
+					'{{WRAPPER}} .magic-nav__button' => 'transition-duration: {{SIZE}}ms;',
 				],
 			]
 		);
@@ -1252,6 +1521,12 @@ class Magic_Nav extends Widget_Base {
 	 */
 	protected function render() {
 		$settings = $this->get_settings_for_display();
+		$this->add_render_attribute( 'cta_button', 'class', 'magic-nav__button' );
+
+		if ( ! empty( $settings['cta_button_link']['url'] ) ) {
+			$this->add_link_attributes( 'cta_button', $settings['cta_button_link'] );
+		}
+
 		add_filter( 'nav_menu_item_title', [ $this, 'append_submenu_indicator' ], 10, 4 );
 		include __DIR__ . '/layouts/Magic-Nav/magic-nav.php';
 		remove_filter( 'nav_menu_item_title', [ $this, 'append_submenu_indicator' ], 10 );

@@ -60,12 +60,12 @@ class Ctp {
      * One-time rewrite flush after CPT changes (fixes Elementor preview 404).
      */
     public function maybe_flush_rewrite_rules(): void {
-        if (get_option('magic_elements_flush_rewrite') === MAGIC_ELEMENTS_VERSION) {
+        if (get_option('magic_elements_rewrite_rules_version') === MAGIC_ELEMENTS_VERSION) {
             return;
         }
 
         flush_rewrite_rules(false);
-        update_option('magic_elements_flush_rewrite', MAGIC_ELEMENTS_VERSION);
+        update_option('magic_elements_rewrite_rules_version', MAGIC_ELEMENTS_VERSION);
     }
 
     /**

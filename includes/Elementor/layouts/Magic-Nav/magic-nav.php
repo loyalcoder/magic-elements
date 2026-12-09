@@ -18,6 +18,12 @@ $hover_effect   = ! empty( $settings['hover_effect'] ) ? $settings['hover_effect
 $show_mobile    = ( 'yes' === ( $settings['show_mobile_menu'] ?? 'yes' ) );
 $breakpoint     = ! empty( $settings['mobile_breakpoint'] ) ? absint( $settings['mobile_breakpoint'] ) : 1023;
 $panel_position = ! empty( $settings['mobile_panel_position'] ) ? $settings['mobile_panel_position'] : 'right';
+$menu_alignment = $settings['menu_align'] ?? 'flex-start';
+$menu_alignments = [ 'flex-start', 'center', 'flex-end', 'space-between' ];
+
+if ( ! in_array( $menu_alignment, $menu_alignments, true ) ) {
+	$menu_alignment = 'flex-start';
+}
 
 $root_classes = [
 	'magic-nav',
@@ -34,6 +40,7 @@ $panel_id = 'magic-nav-panel-' . $this->get_id();
 ?>
 <nav
 	class="<?php echo esc_attr( implode( ' ', $root_classes ) ); ?>"
+	style="--magic-nav-menu-align: <?php echo esc_attr( $menu_alignment ); ?>;"
 	data-breakpoint="<?php echo esc_attr( (string) $breakpoint ); ?>"
 	aria-label="<?php echo esc_attr__( 'Navigation', 'magic-elements' ); ?>"
 >
@@ -57,6 +64,21 @@ $panel_id = 'magic-nav-panel-' . $this->get_id();
 			echo '<ul class="magic-nav__menu"><li><a href="#">' . esc_html__( 'Select a menu', 'magic-elements' ) . '</a></li></ul>';
 		}
 		?>
+		<?php if ( 'yes' === ( $settings['show_cta_button'] ?? '' ) && ! empty( $settings['cta_button_text'] ) ) : ?>
+			<a <?php $this->print_render_attribute_string( 'cta_button' ); ?>>
+				<?php if ( ! empty( $settings['cta_button_icon']['value'] ) && 'before' === ( $settings['cta_button_icon_position'] ?? 'after' ) ) : ?>
+					<span class="magic-nav__button-icon">
+						<?php \Elementor\Icons_Manager::render_icon( $settings['cta_button_icon'], [ 'aria-hidden' => 'true' ] ); ?>
+					</span>
+				<?php endif; ?>
+				<span class="magic-nav__button-text"><?php echo esc_html( $settings['cta_button_text'] ); ?></span>
+				<?php if ( ! empty( $settings['cta_button_icon']['value'] ) && 'after' === ( $settings['cta_button_icon_position'] ?? 'after' ) ) : ?>
+					<span class="magic-nav__button-icon">
+						<?php \Elementor\Icons_Manager::render_icon( $settings['cta_button_icon'], [ 'aria-hidden' => 'true' ] ); ?>
+					</span>
+				<?php endif; ?>
+			</a>
+		<?php endif; ?>
 	</div>
 
 	<?php if ( $show_mobile ) : ?>
@@ -122,6 +144,23 @@ $panel_id = 'magic-nav-panel-' . $this->get_id();
 					);
 				}
 				?>
+				<?php if ( 'yes' === ( $settings['show_cta_button'] ?? '' ) && ! empty( $settings['cta_button_text'] ) ) : ?>
+					<div class="magic-nav__mobile-cta">
+						<a <?php $this->print_render_attribute_string( 'cta_button' ); ?>>
+							<?php if ( ! empty( $settings['cta_button_icon']['value'] ) && 'before' === ( $settings['cta_button_icon_position'] ?? 'after' ) ) : ?>
+								<span class="magic-nav__button-icon">
+									<?php \Elementor\Icons_Manager::render_icon( $settings['cta_button_icon'], [ 'aria-hidden' => 'true' ] ); ?>
+								</span>
+							<?php endif; ?>
+							<span class="magic-nav__button-text"><?php echo esc_html( $settings['cta_button_text'] ); ?></span>
+							<?php if ( ! empty( $settings['cta_button_icon']['value'] ) && 'after' === ( $settings['cta_button_icon_position'] ?? 'after' ) ) : ?>
+								<span class="magic-nav__button-icon">
+									<?php \Elementor\Icons_Manager::render_icon( $settings['cta_button_icon'], [ 'aria-hidden' => 'true' ] ); ?>
+								</span>
+							<?php endif; ?>
+						</a>
+					</div>
+				<?php endif; ?>
 			</div>
 		</div>
 

@@ -20,8 +20,6 @@ class Installer
         $this->register_elementor_cpt_support();
         // Elementor may not be loaded during activation — regenerate CSS on next init.
         update_option( 'magic_elements_needs_builder_css_regen', '1' );
-        // CPT rewrite must be flushed so Elementor preview URLs resolve (avoid 404).
-        flush_rewrite_rules();
     }
 
     /**
@@ -38,7 +36,9 @@ class Installer
         }
 
         update_option('magicelements_version', MAGIC_ELEMENTS_VERSION);
-        update_option('magic_elements_flush_rewrite', MAGIC_ELEMENTS_VERSION);
+        // Defer the rewrite flush until the custom post type is registered on init.
+        delete_option('magic_elements_rewrite_rules_version');
+        delete_option('magic_elements_flush_rewrite');
     }
 
     /**
