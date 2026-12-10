@@ -23,6 +23,93 @@ import "./../scss/magic_nav.scss";
 
       const scopeId = $scope.data("id") || "global";
       const ns = "emkitMagicNav." + scopeId;
+
+      const initializeSticky = function () {
+        $(window).off("scroll." + ns).off("resize." + ns);
+
+        if (!$root.hasClass("magic-nav--sticky")) {
+          return;
+        }
+
+        let $placeholder = $root.next(".magic-nav__sticky-placeholder");
+        if (!$placeholder.length) {
+          $placeholder = $("<div/>", {
+            class: "magic-nav__sticky-placeholder",
+            "aria-hidden": "true",
+          }).insertAfter($root);
+        }
+
+        const root = $root.get(0);
+        let ticking = false;
+
+        const lengthToPixels = function (value) {
+          const amount = parseFloat(value) || 0;
+          if (value.indexOf("rem") !== -1) {
+            return amount * (parseFloat(getComputedStyle(document.documentElement).fontSize) || 16);
+          }
+          if (value.indexOf("em") !== -1) {
+            return amount * (parseFloat(getComputedStyle(root).fontSize) || 16);
+          }
+          return amount;
+        };
+
+        const getTopOffset = function () {
+          const configuredOffset = getComputedStyle(root).getPropertyValue("--magic-nav-sticky-offset").trim();
+          const adminBarOffset = document.body.classList.contains("admin-bar")
+            ? (window.innerWidth <= 782 ? 46 : 32)
+            : 0;
+
+          return lengthToPixels(configuredOffset) + adminBarOffset;
+        };
+
+        const updateSticky = function () {
+          const isStuck = $root.hasClass("is-stuck");
+          const placeholder = $placeholder.get(0);
+          const reference = isStuck ? placeholder : root;
+          const bounds = reference.getBoundingClientRect();
+          const originalTop = bounds.top + window.pageYOffset;
+          const shouldStick = window.pageYOffset + getTopOffset() >= originalTop;
+
+          if (shouldStick) {
+            $placeholder.css({
+              display: "block",
+              height: bounds.height + "px",
+            });
+            root.style.setProperty("--magic-nav-sticky-left", bounds.left + "px");
+            root.style.setProperty("--magic-nav-sticky-width", bounds.width + "px");
+            $root.addClass("is-stuck");
+          } else {
+            $root.removeClass("is-stuck");
+            $placeholder.css({
+              display: "none",
+              height: "0px",
+            });
+            root.style.removeProperty("--magic-nav-sticky-left");
+            root.style.removeProperty("--magic-nav-sticky-width");
+          }
+        };
+
+        const scheduleStickyUpdate = function () {
+          if (ticking) {
+            return;
+          }
+
+          ticking = true;
+          window.requestAnimationFrame(function () {
+            updateSticky();
+            ticking = false;
+          });
+        };
+
+        $(window)
+          .on("scroll." + ns, scheduleStickyUpdate)
+          .on("resize." + ns, scheduleStickyUpdate);
+
+        updateSticky();
+      };
+
+      initializeSticky();
+
       const breakpoint = parseInt($root.data("breakpoint"), 10) || 1023;
       const $toggle = $root.find(".magic-nav__toggle");
       let $panel = $root.find(".magic-nav__panel");

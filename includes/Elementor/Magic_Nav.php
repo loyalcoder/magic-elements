@@ -83,6 +83,74 @@ class Magic_Nav extends Widget_Base {
 	 * Content tab.
 	 */
 	protected function register_content_controls() {
+		// Layout and branding.
+		$this->start_controls_section(
+			'mn_layout_section',
+			[
+				'label' => esc_html__( 'Layout', 'magic-elements' ),
+				'tab'   => Controls_Manager::TAB_CONTENT,
+			]
+		);
+
+		$this->add_control(
+			'nav_style',
+			[
+				'label'   => esc_html__( 'Style', 'magic-elements' ),
+				'type'    => Controls_Manager::SELECT,
+				'default' => 'style_one',
+				'options' => [
+					'style_one' => esc_html__( 'Style One', 'magic-elements' ),
+					'style_two' => esc_html__( 'Style Two', 'magic-elements' ),
+				],
+			]
+		);
+
+		$this->add_control(
+			'nav_sticky',
+			[
+				'label'        => esc_html__( 'Sticky Navigation', 'magic-elements' ),
+				'type'         => Controls_Manager::SWITCHER,
+				'label_on'     => esc_html__( 'Yes', 'magic-elements' ),
+				'label_off'    => esc_html__( 'No', 'magic-elements' ),
+				'return_value' => 'yes',
+				'default'      => '',
+			]
+		);
+
+		$this->end_controls_section();
+
+		$this->start_controls_section(
+			'mn_brand_section',
+			[
+				'label'     => esc_html__( 'Logo', 'magic-elements' ),
+				'tab'       => Controls_Manager::TAB_CONTENT,
+				'condition' => [ 'nav_style' => 'style_two' ],
+			]
+		);
+
+		$this->add_control(
+			'nav_logo',
+			[
+				'label'       => esc_html__( 'Logo Image', 'magic-elements' ),
+				'type'        => Controls_Manager::MEDIA,
+				'description' => esc_html__( 'Upload the logo mark. Add brand text in the field below if you want it beside the image.', 'magic-elements' ),
+			]
+		);
+
+		$this->add_control(
+			'nav_logo_text',
+			[
+				'label'       => esc_html__( 'Logo Text', 'magic-elements' ),
+				'type'        => Controls_Manager::TEXT,
+				'default'     => '',
+				'placeholder' => esc_html__( 'Your brand name', 'magic-elements' ),
+				'description' => esc_html__( 'Optional text shown beside the logo image.', 'magic-elements' ),
+				'dynamic'     => [ 'active' => true ],
+			]
+		);
+
+		$this->end_controls_section();
+
 		// Menu.
 		$this->start_controls_section(
 			'mn_menu_section',
@@ -461,6 +529,217 @@ class Magic_Nav extends Widget_Base {
 				'size_units' => [ 'px', '%' ],
 				'selectors'  => [
 					'{{WRAPPER}} .magic-nav' => 'border-radius: {{TOP}}{{UNIT}} {{RIGHT}}{{UNIT}} {{BOTTOM}}{{UNIT}} {{LEFT}}{{UNIT}};',
+				],
+			]
+		);
+
+		$this->end_controls_section();
+
+		// Style Two layout.
+		$this->start_controls_section(
+			'mn_style_two_layout',
+			[
+				'label'     => esc_html__( 'Style Two Layout', 'magic-elements' ),
+				'tab'       => Controls_Manager::TAB_STYLE,
+				'condition' => [ 'nav_style' => 'style_two' ],
+			]
+		);
+
+		$this->add_responsive_control(
+			'style_two_content_width',
+			[
+				'label'      => esc_html__( 'Content Max Width', 'magic-elements' ),
+				'type'       => Controls_Manager::SLIDER,
+				'size_units' => [ 'px' ],
+				'range'      => [ 'px' => [ 'min' => 600, 'max' => 1800 ] ],
+				'default'    => [ 'unit' => 'px', 'size' => 1420 ],
+				'selectors'  => [
+					'{{WRAPPER}} .magic-nav--style-two' => '--magic-nav-content-width: {{SIZE}}{{UNIT}};',
+				],
+			]
+		);
+
+		$this->add_responsive_control(
+			'style_two_header_height',
+			[
+				'label'      => esc_html__( 'Header Height', 'magic-elements' ),
+				'type'       => Controls_Manager::SLIDER,
+				'size_units' => [ 'px' ],
+				'range'      => [ 'px' => [ 'min' => 48, 'max' => 180 ] ],
+				'default'    => [ 'unit' => 'px', 'size' => 88 ],
+				'selectors'  => [
+					'{{WRAPPER}} .magic-nav--style-two' => 'min-height: {{SIZE}}{{UNIT}};',
+				],
+			]
+		);
+
+		$this->add_responsive_control(
+			'style_two_brand_menu_gap',
+			[
+				'label'      => esc_html__( 'Logo and Menu Gap', 'magic-elements' ),
+				'type'       => Controls_Manager::SLIDER,
+				'size_units' => [ 'px', 'em', 'rem' ],
+				'range'      => [ 'px' => [ 'min' => 0, 'max' => 120 ] ],
+				'default'    => [ 'unit' => 'px', 'size' => 32 ],
+				'selectors'  => [
+					'{{WRAPPER}} .magic-nav--style-two' => 'gap: {{SIZE}}{{UNIT}};',
+				],
+			]
+		);
+
+		$this->add_responsive_control(
+			'style_two_menu_button_gap',
+			[
+				'label'      => esc_html__( 'Menu and Button Gap', 'magic-elements' ),
+				'type'       => Controls_Manager::SLIDER,
+				'size_units' => [ 'px', 'em', 'rem' ],
+				'range'      => [ 'px' => [ 'min' => 0, 'max' => 120 ] ],
+				'default'    => [ 'unit' => 'px', 'size' => 28 ],
+				'selectors'  => [
+					'{{WRAPPER}} .magic-nav--style-two .magic-nav__desktop' => 'gap: {{SIZE}}{{UNIT}};',
+				],
+			]
+		);
+
+		$this->add_responsive_control(
+			'style_two_menu_alignment',
+			[
+				'label'   => esc_html__( 'Menu Alignment', 'magic-elements' ),
+				'type'    => Controls_Manager::CHOOSE,
+				'options' => [
+					'flex-start' => [
+						'title' => esc_html__( 'Left', 'magic-elements' ),
+						'icon'  => 'eicon-h-align-left',
+					],
+					'center' => [
+						'title' => esc_html__( 'Center', 'magic-elements' ),
+						'icon'  => 'eicon-h-align-center',
+					],
+					'flex-end' => [
+						'title' => esc_html__( 'Right', 'magic-elements' ),
+						'icon'  => 'eicon-h-align-right',
+					],
+				],
+				'default'   => 'flex-end',
+				'toggle'    => false,
+				'selectors' => [
+					'{{WRAPPER}} .magic-nav--style-two .magic-nav__menu' => 'justify-content: {{VALUE}};',
+				],
+			]
+		);
+
+		$this->add_responsive_control(
+			'style_two_vertical_alignment',
+			[
+				'label'   => esc_html__( 'Vertical Alignment', 'magic-elements' ),
+				'type'    => Controls_Manager::CHOOSE,
+				'options' => [
+					'flex-start' => [
+						'title' => esc_html__( 'Top', 'magic-elements' ),
+						'icon'  => 'eicon-v-align-top',
+					],
+					'center' => [
+						'title' => esc_html__( 'Middle', 'magic-elements' ),
+						'icon'  => 'eicon-v-align-middle',
+					],
+					'flex-end' => [
+						'title' => esc_html__( 'Bottom', 'magic-elements' ),
+						'icon'  => 'eicon-v-align-bottom',
+					],
+				],
+				'default'   => 'center',
+				'toggle'    => false,
+				'selectors' => [
+					'{{WRAPPER}} .magic-nav--style-two' => 'align-items: {{VALUE}};',
+				],
+			]
+		);
+
+		$this->end_controls_section();
+
+		// Style Two brand.
+		$this->start_controls_section(
+			'mn_style_two_brand',
+			[
+				'label'     => esc_html__( 'Style Two Logo and Text', 'magic-elements' ),
+				'tab'       => Controls_Manager::TAB_STYLE,
+				'condition' => [ 'nav_style' => 'style_two' ],
+			]
+		);
+
+		$this->add_responsive_control(
+			'mn_logo_width',
+			[
+				'label'      => esc_html__( 'Logo Width', 'magic-elements' ),
+				'type'       => Controls_Manager::SLIDER,
+				'size_units' => [ 'px', '%' ],
+				'range'      => [
+					'px' => [ 'min' => 24, 'max' => 300 ],
+					'%'  => [ 'min' => 10, 'max' => 100 ],
+				],
+				'default'    => [ 'unit' => 'px', 'size' => 34 ],
+				'selectors'  => [
+					'{{WRAPPER}} .magic-nav--style-two .magic-nav__logo img' => 'width: {{SIZE}}{{UNIT}};',
+				],
+			]
+		);
+
+		$this->add_responsive_control(
+			'mn_brand_text_gap',
+			[
+				'label'      => esc_html__( 'Logo and Text Gap', 'magic-elements' ),
+				'type'       => Controls_Manager::SLIDER,
+				'size_units' => [ 'px', 'em', 'rem' ],
+				'range'      => [ 'px' => [ 'min' => 0, 'max' => 40 ] ],
+				'default'    => [ 'unit' => 'px', 'size' => 10 ],
+				'selectors'  => [
+					'{{WRAPPER}} .magic-nav--style-two .magic-nav__logo' => 'gap: {{SIZE}}{{UNIT}};',
+				],
+			]
+		);
+
+		$this->add_control(
+			'mn_brand_text_color',
+			[
+				'label'     => esc_html__( 'Text Color', 'magic-elements' ),
+				'type'      => Controls_Manager::COLOR,
+				'default'   => '#ffffff',
+				'selectors' => [
+					'{{WRAPPER}} .magic-nav--style-two .magic-nav__logo-text' => 'color: {{VALUE}};',
+				],
+			]
+		);
+
+		$this->add_group_control(
+			Group_Control_Typography::get_type(),
+			[
+				'name'     => 'mn_brand_text_typography',
+				'selector' => '{{WRAPPER}} .magic-nav--style-two .magic-nav__logo-text',
+			]
+		);
+
+		$this->end_controls_section();
+
+		// Sticky positioning.
+		$this->start_controls_section(
+			'mn_sticky_style',
+			[
+				'label'     => esc_html__( 'Sticky Navigation', 'magic-elements' ),
+				'tab'       => Controls_Manager::TAB_STYLE,
+				'condition' => [ 'nav_sticky' => 'yes' ],
+			]
+		);
+
+		$this->add_responsive_control(
+			'mn_sticky_offset',
+			[
+				'label'      => esc_html__( 'Top Offset', 'magic-elements' ),
+				'type'       => Controls_Manager::SLIDER,
+				'size_units' => [ 'px', 'em', 'rem' ],
+				'range'      => [ 'px' => [ 'min' => 0, 'max' => 200 ] ],
+				'default'    => [ 'unit' => 'px', 'size' => 0 ],
+				'selectors'  => [
+					'{{WRAPPER}} .magic-nav--sticky' => '--magic-nav-sticky-offset: {{SIZE}}{{UNIT}};',
 				],
 			]
 		);

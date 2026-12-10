@@ -13,6 +13,8 @@ if ( ! defined( 'ABSPATH' ) ) {
 // phpcs:disable WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedVariableFound -- Layout template variables from widget include scope.
 
 $menu_slug      = ! empty( $settings['menu_select'] ) ? $settings['menu_select'] : '';
+$nav_style      = ( 'style_two' === ( $settings['nav_style'] ?? '' ) ) ? 'style_two' : 'style_one';
+$nav_logo_text  = isset( $settings['nav_logo_text'] ) && is_scalar( $settings['nav_logo_text'] ) ? trim( (string) $settings['nav_logo_text'] ) : '';
 $layout         = ! empty( $settings['menu_layout'] ) ? $settings['menu_layout'] : 'horizontal';
 $hover_effect   = ! empty( $settings['hover_effect'] ) ? $settings['hover_effect'] : 'underline';
 $show_mobile    = ( 'yes' === ( $settings['show_mobile_menu'] ?? 'yes' ) );
@@ -21,12 +23,17 @@ $panel_position = ! empty( $settings['mobile_panel_position'] ) ? $settings['mob
 $menu_alignment = $settings['menu_align'] ?? 'flex-start';
 $menu_alignments = [ 'flex-start', 'center', 'flex-end', 'space-between' ];
 
+if ( 'style_two' === $nav_style ) {
+	$menu_alignment = 'flex-end';
+}
+
 if ( ! in_array( $menu_alignment, $menu_alignments, true ) ) {
 	$menu_alignment = 'flex-start';
 }
 
 $root_classes = [
 	'magic-nav',
+	'magic-nav--' . str_replace( '_', '-', $nav_style ),
 	'magic-nav--' . $layout,
 	'magic-nav--effect-' . $hover_effect,
 	'magic-nav--panel-' . $panel_position,
@@ -34,6 +41,10 @@ $root_classes = [
 
 if ( $show_mobile ) {
 	$root_classes[] = 'magic-nav--has-mobile';
+}
+
+if ( 'yes' === ( $settings['nav_sticky'] ?? '' ) ) {
+	$root_classes[] = 'magic-nav--sticky';
 }
 
 $panel_id = 'magic-nav-panel-' . $this->get_id();
@@ -44,6 +55,24 @@ $panel_id = 'magic-nav-panel-' . $this->get_id();
 	data-breakpoint="<?php echo esc_attr( (string) $breakpoint ); ?>"
 	aria-label="<?php echo esc_attr__( 'Navigation', 'magic-elements' ); ?>"
 >
+	<?php if ( 'style_two' === $nav_style && ( ! empty( $settings['nav_logo']['url'] ) || '' !== $nav_logo_text ) ) : ?>
+		<a
+			class="magic-nav__logo"
+			href="<?php echo esc_url( home_url( '/' ) ); ?>"
+			aria-label="<?php echo esc_attr( '' !== $nav_logo_text ? $nav_logo_text : get_bloginfo( 'name' ) ); ?>"
+		>
+			<?php if ( ! empty( $settings['nav_logo']['url'] ) ) : ?>
+				<img
+					src="<?php echo esc_url( $settings['nav_logo']['url'] ); ?>"
+					alt="<?php echo esc_attr( ! empty( $settings['nav_logo']['alt'] ) ? $settings['nav_logo']['alt'] : get_bloginfo( 'name' ) ); ?>"
+				>
+			<?php endif; ?>
+			<?php if ( '' !== $nav_logo_text ) : ?>
+				<span class="magic-nav__logo-text"><?php echo esc_html( $nav_logo_text ); ?></span>
+			<?php endif; ?>
+		</a>
+	<?php endif; ?>
+
 	<div class="magic-nav__desktop">
 		<?php
 		if ( $menu_slug ) {
